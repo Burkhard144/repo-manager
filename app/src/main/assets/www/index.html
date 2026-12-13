@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#155DA6">
+<title>Repo Manager</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --b1:#9AD4FF; --b2:#4DB0FA; --b3:#2490EC; --edge:#1A6FC2; --akz:#1F7FDB; --dunkel:#155DA6;
+  --text:#123A63; --mut:#5B7FA6; --rot1:#FFB4AC; --rot2:#F26B5E; --rot3:#D9443A; --rotedge:#A8322A;
+  --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+  background:linear-gradient(165deg,#F2F9FF 0%,#DCEFFF 40%,#C4E4FF 100%) fixed;
+  padding-bottom:calc(118px + env(safe-area-inset-bottom));
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.55;pointer-events:none}
+body::before{width:300px;height:300px;left:-90px;top:120px;background:#9AD4FF}
+body::after{width:260px;height:260px;right:-80px;bottom:140px;background:#7EC4FF}
+
+/* Glas */
+.glass{
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.52));
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 30px rgba(21,93,166,.16),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(21,93,166,.08);
+}
+header.top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-radius:0 0 22px 22px;border-top:none;
+}
+header.top h1{flex:1;margin:0;text-align:center;font-size:21px;font-weight:800;color:var(--dunkel);letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{width:46px;height:46px;flex:none;border-radius:15px;font-size:22px;display:grid;place-items:center;padding:0}
+.hbtn.weg{visibility:hidden}
+main{padding:14px 14px 0;max-width:760px;margin:0 auto}
+
+/* Karten */
+.card{border-radius:var(--radius);padding:16px;margin:0 0 16px}
+.card h2{margin:0 0 10px;font-size:18px;color:var(--dunkel);display:flex;align-items:center;gap:8px}
+.card h2 .rechts{margin-left:auto;font-size:14px;font-weight:600;color:var(--mut)}
+.mut{color:var(--mut);font-size:15px}
+.klein{font-size:14px}
+.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zeile>.grow{flex:1;min-width:0}
+.stack>*+*{margin-top:12px}
+hr{border:none;border-top:1px solid rgba(21,93,166,.12);margin:14px 0}
+
+/* Buttons – stark erhaben, 3D */
+.btn{
+  -webkit-appearance:none;appearance:none;border:none;cursor:pointer;position:relative;overflow:hidden;
+  font:inherit;font-weight:750;color:#fff;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.28);
+  padding:13px 18px;border-radius:16px;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,var(--b1) 0%,var(--b2) 46%,var(--b3) 100%);
+  box-shadow:0 6px 0 var(--edge),0 11px 18px rgba(21,93,166,.38),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.08);
+  transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .2s;margin-bottom:6px;
+}
+.btn::before{content:"";position:absolute;left:6%;right:6%;top:3px;height:45%;border-radius:12px 12px 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge),0 4px 8px rgba(21,93,166,.3),inset 0 2px 0 rgba(255,255,255,.5)}
+.btn:disabled{filter:grayscale(.75) opacity(.55);pointer-events:none}
+.btn.voll{width:100%}
+.btn.sec{color:var(--akz);text-shadow:none;background:linear-gradient(180deg,#FFFFFF 0%,#F1F8FF 55%,#DDEEFF 100%);
+  box-shadow:0 6px 0 #A9CDEF,0 10px 16px rgba(21,93,166,.2),inset 0 2px 0 #fff}
+.btn.sec:active{box-shadow:0 1px 0 #A9CDEF,0 3px 6px rgba(21,93,166,.2),inset 0 2px 0 #fff}
+.btn.rot{background:linear-gradient(180deg,var(--rot1) 0%,var(--rot2) 50%,var(--rot3) 100%);
+  box-shadow:0 6px 0 var(--rotedge),0 11px 18px rgba(168,50,42,.32),inset 0 2px 0 rgba(255,255,255,.55)}
+.btn.rot:active{box-shadow:0 1px 0 var(--rotedge),0 3px 8px rgba(168,50,42,.3)}
+.btn.klein{min-height:40px;padding:8px 13px;font-size:15px;border-radius:13px;box-shadow:0 4px 0 var(--edge),0 7px 12px rgba(21,93,166,.3),inset 0 2px 0 rgba(255,255,255,.55);margin-bottom:4px}
+.btn.klein.sec{box-shadow:0 4px 0 #A9CDEF,0 6px 10px rgba(21,93,166,.18),inset 0 2px 0 #fff}
+.btn.klein.rot{box-shadow:0 4px 0 var(--rotedge),0 6px 10px rgba(168,50,42,.28),inset 0 2px 0 rgba(255,255,255,.5)}
+.btn.klein:active{transform:translateY(3px)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.knoepfe>.btn{flex:1 1 140px}
+
+/* Untere Leiste */
+nav.unten{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;
+  display:flex;gap:10px;padding:10px 10px 6px;border-radius:26px;max-width:740px;margin:0 auto}
+nav.unten .btn{flex:1;flex-direction:column;gap:0;min-height:62px;padding:6px 4px;font-size:13.5px;line-height:1.15}
+nav.unten .btn .sym{font-size:22px;line-height:1.1}
+nav.unten .btn:not(.an){color:var(--akz);text-shadow:none;background:linear-gradient(180deg,#fff,#EAF4FF);
+  box-shadow:0 5px 0 #A9CDEF,0 8px 14px rgba(21,93,166,.18),inset 0 2px 0 #fff}
+
+/* Eingaben */
+label.feld{display:block;font-size:14.5px;font-weight:650;color:var(--dunkel);margin:0 0 6px}
+input[type=text],input[type=password],input[type=email],input[type=search],textarea,select{
+  width:100%;font:inherit;color:var(--text);padding:12px 14px;border-radius:14px;border:1px solid rgba(31,127,219,.25);
+  background:linear-gradient(180deg,rgba(234,244,255,.9),rgba(255,255,255,.95));
+  box-shadow:inset 0 2px 5px rgba(21,93,166,.12);outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--b2);box-shadow:inset 0 2px 5px rgba(21,93,166,.12),0 0 0 3px rgba(77,176,250,.25)}
+textarea{min-height:80px;resize:vertical}
+input[type=color]{width:54px;height:44px;border:none;border-radius:12px;padding:0;background:none}
+input[type=range]{width:100%;accent-color:var(--b3)}
+.datei{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.datei input[type=file]{display:none}
+.datei .name{flex:1;min-width:120px;font-size:15px;color:var(--mut);word-break:break-all}
+.datei .name.ok{color:var(--dunkel);font-weight:650}
+
+/* Schalter */
+.sw{position:relative;display:inline-block;width:58px;height:34px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:20px;background:linear-gradient(180deg,#D7E3EE,#E9F0F6);box-shadow:inset 0 2px 5px rgba(0,0,0,.18);transition:.2s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#E3EEF8);box-shadow:0 3px 0 #B4C8DC,0 4px 8px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked+span{background:linear-gradient(180deg,var(--b1),var(--b3))}
+.sw input:checked+span::after{left:27px}
+.schalter{display:flex;align-items:center;gap:12px;padding:10px 0}
+.schalter+.schalter{border-top:1px solid rgba(21,93,166,.1)}
+.schalter .grow{flex:1}
+.schalter b{display:block;font-size:16px}
+
+/* Auswahl-Segmente */
+.seg{display:flex;gap:8px;margin:0 0 16px;overflow-x:auto;padding:2px 2px 8px}
+.seg .btn{flex:1 0 auto;min-height:44px;font-size:15px;padding:8px 12px}
+.seg .btn:not(.an){color:var(--akz);text-shadow:none;background:linear-gradient(180deg,#fff,#EAF4FF);box-shadow:0 5px 0 #A9CDEF,0 8px 12px rgba(21,93,166,.16),inset 0 2px 0 #fff}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.seg4 .btn{flex-direction:column;gap:0;min-height:58px;padding:6px 3px;font-size:12.5px;line-height:1.15;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;text-align:center}
+.seg4 .btn .sym{font-size:19px;line-height:1.2}
+.seg4 .btn:not(.an){color:var(--akz);text-shadow:none;background:linear-gradient(180deg,#fff,#EAF4FF);box-shadow:0 5px 0 #A9CDEF,0 8px 12px rgba(21,93,166,.16),inset 0 2px 0 #fff}
+.radio{display:flex;gap:10px}
+.radio .btn{flex:1}
+.radio .btn:not(.an){color:var(--akz);text-shadow:none;background:linear-gradient(180deg,#fff,#EAF4FF);box-shadow:0 5px 0 #A9CDEF,0 8px 12px rgba(21,93,166,.16),inset 0 2px 0 #fff}
+
+/* Liste */
+.repo{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:20px;margin-bottom:12px;cursor:pointer}
+.repo:active{transform:scale(.99)}
+.repo .sym{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(180deg,var(--b1),var(--b3));box-shadow:0 4px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.5)}
+.repo .sym.pub{background:linear-gradient(180deg,#FFFFFF,#DDEEFF);box-shadow:0 4px 0 #A9CDEF,inset 0 2px 0 #fff}
+.repo .t{font-weight:750;font-size:17px;word-break:break-word}
+.repo .d{font-size:14.5px;color:var(--mut);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:20px;
+  background:rgba(31,127,219,.12);color:var(--dunkel);margin:6px 6px 0 0;white-space:nowrap}
+.badge.pub{background:rgba(255,255,255,.9);border:1px solid rgba(31,127,219,.3)}
+.badge.rot{background:rgba(217,68,58,.12);color:#A8322A}
+.badge.gelb{background:rgba(255,190,60,.22);color:#8A5A00}
+.eintrag{display:flex;gap:10px;align-items:center;padding:11px 0}
+.eintrag+.eintrag{border-top:1px solid rgba(21,93,166,.1)}
+.eintrag .grow{flex:1;min-width:0}
+.eintrag .t{font-weight:700;word-break:break-word}
+.status{font-size:22px;width:30px;text-align:center;flex:none}
+
+/* Fortschritt */
+.schritte{list-style:none;margin:0;padding:0}
+.schritte li{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.schritte li .i{width:28px;text-align:center;flex:none;font-size:18px}
+.schritte li .x{flex:1}
+.schritte li .x small{display:block;color:var(--mut);font-size:14px}
+.schritte li.warte{opacity:.5}
+.balken{height:12px;border-radius:10px;background:rgba(21,93,166,.12);overflow:hidden;margin-top:6px;box-shadow:inset 0 2px 4px rgba(0,0,0,.12)}
+.balken i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(180deg,var(--b1),var(--b3));transition:width .4s}
+.drehen{display:inline-block;animation:dreh 1s linear infinite}
+@keyframes dreh{to{transform:rotate(360deg)}}
+
+/* Symbol-Vorschau */
+.vorschau{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.vorschau canvas{width:72px;height:72px;box-shadow:0 6px 14px rgba(21,93,166,.3)}
+.vorschau .squircle{border-radius:24%}
+.vorschau .kreis{border-radius:50%}
+
+/* Dialog, Meldung */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(18,58,99,.35);padding:14px}
+#modal.an{display:flex}
+#modal .box{width:100%;max-width:520px;border-radius:26px;padding:20px;margin-bottom:env(safe-area-inset-bottom);max-height:88vh;overflow:auto}
+#modal h3{margin:0 0 8px;color:var(--dunkel);font-size:19px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:60;
+  padding:12px 18px;border-radius:16px;color:#fff;background:rgba(21,93,166,.94);box-shadow:0 8px 20px rgba(0,0,0,.25);
+  opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center;font-size:15.5px}
+#toast.an{opacity:1;transform:translateX(-50%) translateY(0)}
+.leer{text-align:center;padding:26px 10px;color:var(--mut)}
+.fehler{color:#A8322A;font-weight:650}
+.hinweis{border-radius:16px;padding:12px 14px;background:rgba(77,176,250,.13);font-size:15px;border:1px solid rgba(77,176,250,.3)}
+.hinweis.warn{background:rgba(255,190,60,.16);border-color:rgba(255,190,60,.45)}
+ol.anleitung{padding-left:22px;margin:8px 0}
+ol.anleitung li{margin:6px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:rgba(31,127,219,.1);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+.avatar{width:56px;height:56px;border-radius:50%;box-shadow:0 4px 10px rgba(21,93,166,.3);background:#DDEEFF}
+a{color:var(--akz)}
+</style>
+</head>
+<body>
+<header class="top glass">
+  <button class="btn sec hbtn weg" id="zurueck" aria-label="Zurück">‹</button>
+  <h1 id="titel">Repo Manager</h1>
+  <button class="btn sec hbtn" id="neuladen" aria-label="Aktualisieren">⟳</button>
+</header>
+<main id="view"></main>
+<nav class="unten glass">
+  <button class="btn" data-nav="repos"><span class="sym">📚</span>Repos</button>
+  <button class="btn" data-nav="neu"><span class="sym">＋</span>Neue App</button>
+  <button class="btn" data-nav="konto"><span class="sym">👤</span>Konto</button>
+</nav>
+<div id="modal"><div class="box glass" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script src="vorlage.js"></script>
+<script>
+'use strict';
+/* ================= Grundlagen ================= */
+const API = 'https://api.github.com';
+const POLL = window.__pollMs || 6000;
+const NB = window.AndroidBridge || null;   // Android: Teilen, Kopieren, Links, Version
+const RM = window.RM || null;              // Android: APK laden + installieren
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('rm.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('rm.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('rm.' + k); } catch (e) {} }
+};
+const S = {
+  token: store.get('token', ''), user: store.get('user', null), scopes: store.get('scopes', null),
+  email: store.get('email', ''), repos: null, filter: 'alle', suche: '', vt: 0
+};
+
+function toast(msg, ms) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('an');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('an'), ms || 2600);
+}
+function datum(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
+function vor(iso) {
+  if (!iso) return ''; const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'gerade eben'; if (s < 3600) return 'vor ' + Math.round(s / 60) + ' Min.';
+  if (s < 86400) return 'vor ' + Math.round(s / 3600) + ' Std.'; if (s < 86400 * 30) return 'vor ' + Math.round(s / 86400) + ' Tagen';
+  return datum(iso).split(',')[0];
+}
+function groesse(b) { if (b == null) return ''; if (b < 1024) return b + ' B'; if (b < 1048576) return (b / 1024).toFixed(0) + ' KB'; if (b < 1073741824) return (b / 1048576).toFixed(1).replace('.', ',') + ' MB'; return (b / 1073741824).toFixed(2).replace('.', ',') + ' GB'; }
+function dauer(a, b) { const s = Math.max(0, Math.round((new Date(b || Date.now()) - new Date(a)) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function abToB64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToText(b64) { const bin = atob(String(b64).replace(/\s/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
+
+function openExt(url) { if (NB && NB.openUrl) NB.openUrl(url); else window.open(url, '_blank', 'noopener'); }
+function teilen(text) { if (NB && NB.shareText) NB.shareText(text); else if (navigator.share) navigator.share({ text }).catch(() => {}); else kopieren(text); }
+function kopieren(text) {
+  if (NB && NB.copyText) { NB.copyText(text); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Kopiert'), () => toast('Kopieren nicht möglich'));
+}
+
+/* ================= GitHub-Schnittstelle ================= */
+function ghFehler(status, data) {
+  const m = (data && data.message) || '';
+  const details = data && data.errors ? data.errors.map(e => e.message || e.code).filter(Boolean).join(', ') : '';
+  if (/workflow/i.test(m) && /scope/i.test(m)) return 'Dem Token fehlt das Recht „workflow“. Bitte unter Konto ein neues Token mit „workflow“ anlegen.';
+  if (status === 401) return 'Token ungültig oder abgelaufen. Bitte unter Konto ein neues Token eintragen.';
+  if (status === 403 && /rate limit/i.test(m)) return 'GitHub-Abfragegrenze erreicht – bitte in ein paar Minuten nochmal.';
+  if (status === 403) return 'Keine Berechtigung' + (m ? ' (' + m + ')' : '') + '. Rechte des Tokens prüfen.';
+  if (status === 404) return 'Nicht gefunden oder keine Rechte' + (m && m !== 'Not Found' ? ' (' + m + ')' : '') + '.';
+  if (status === 409) return 'Konflikt: ' + (m || 'Repository ist leer oder wurde gerade geändert') + '.';
+  if (status === 422) {
+    if (/name already exists/i.test(m + details)) return 'Ein Repository mit diesem Namen gibt es schon.';
+    return 'GitHub lehnt ab: ' + (details || m || 'ungültige Angaben') + '.';
+  }
+  if (status === 0) return 'Keine Verbindung zu GitHub. Internet prüfen.';
+  return 'GitHub-Fehler ' + status + (m ? ': ' + m : '');
+}
+async function gh(pfad, opt = {}) {
+  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  if (opt.body !== undefined) headers['Content-Type'] = 'application/json';
+  let r;
+  try {
+    r = await fetch(pfad.startsWith('http') ? pfad : API + pfad, { method: opt.method || 'GET', headers, body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined, cache: 'no-store' });
+  } catch (e) { const er = new Error(ghFehler(0)); er.status = 0; throw er; }
+  if (r.status === 204) return opt.raw ? { data: null, headers: r.headers } : null;
+  const txt = await r.text(); let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+  if (!r.ok) { const er = new Error(ghFehler(r.status, data)); er.status = r.status; er.data = data; throw er; }
+  return opt.raw ? { data, headers: r.headers } : data;
+}
+async function ghAlle(pfad, schluessel, max = 10) {
+  const out = [];
+  for (let p = 1; p <= max; p++) {
+    const d = await gh(pfad + (pfad.includes('?') ? '&' : '?') + 'per_page=100&page=' + p);
+    const liste = schluessel ? d[schluessel] : d;
+    out.push(...liste);
+    if (liste.length < 100) break;
+  }
+  return out;
+}
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } }));
+}
+
+/** Stand (Commit) eines Zweigs. null = Repository ist leer */
+async function kopfSha(full, branch, neu) {
+  for (let t = 0; t < 8; t++) {
+    try { return (await gh(`/repos/${full}/git/ref/heads/${branch}`)).object.sha; }
+    catch (e) {
+      if (e.status === 409 && !neu) return null;
+      if ((e.status === 404 || e.status === 409) && t < 7) { await sleep(1500); continue; }
+      if (e.status === 409) return null;
+      throw e;
+    }
+  }
+  return null;
+}
+
+/** Mehrere Dateien in EINEM Commit hochladen (startet genau einen Build) */
+async function hochladen(full, branch, dateien, nachricht, fortschritt, neu) {
+  let parent = await kopfSha(full, branch, neu);
+  if (!parent) {
+    await gh(`/repos/${full}/contents/README.md`, { method: 'PUT', body: { message: 'Start', content: Vorlage.b64text('# ' + full.split('/')[1] + '\n') } });
+    parent = await kopfSha(full, branch, true);
+    if (!parent) throw new Error('Repository konnte nicht vorbereitet werden.');
+  }
+  const pc = await gh(`/repos/${full}/git/commits/${parent}`);
+  const baum = new Array(dateien.length); let fertig = 0;
+  await pool(dateien, 4, async (f, k) => {
+    const b = await gh(`/repos/${full}/git/blobs`, { method: 'POST', body: { content: f.b64, encoding: 'base64' } });
+    baum[k] = { path: f.path, mode: '100644', type: 'blob', sha: b.sha };
+    fertig++; if (fortschritt) fortschritt(fertig, dateien.length);
+  });
+  const t = await gh(`/repos/${full}/git/trees`, { method: 'POST', body: { base_tree: pc.tree.sha, tree: baum } });
+  const c = await gh(`/repos/${full}/git/commits`, { method: 'POST', body: { message: nachricht, tree: t.sha, parents: [parent] } });
+  await gh(`/repos/${full}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: c.sha } });
+  return c.sha;
+}
+
+async function leseConfig(full) {
+  try { const d = await gh(`/repos/${full}/contents/.repo-manager.json`); return JSON.parse(b64ToText(d.content)); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+async function existiert(full, pfad) {
+  try { await gh(`/repos/${full}/contents/${pfad}`); return true; } catch (e) { if (e.status === 404) return false; throw e; }
+}
+
+function schrittName(n) {
+  if (!n) return '';
+  if (n === 'Set up job') return 'Vorbereiten';
+  if (/checkout/i.test(n)) return 'Code holen';
+  if (/setup-java/i.test(n)) return 'Java einrichten';
+  if (/setup-gradle/i.test(n)) return 'Gradle einrichten';
+  if (/^Post /.test(n)) return 'Aufräumen';
+  if (n === 'Complete job') return 'Abschluss';
+  return n.replace(/^Run /, '');
+}
+
+/** Build zu einem Commit beobachten */
+async function buildBeobachten(full, sha, upd, lebt) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 30 * 60 * 1000) {
+    if (lebt && !lebt()) return null;
+    let run = null;
+    try { const r = await gh(`/repos/${full}/actions/runs?head_sha=${sha}&per_page=5`); run = r.workflow_runs && r.workflow_runs[0]; } catch (e) {}
+    if (run) {
+      let schritt = '', pct = null;
+      if (run.status !== 'completed') {
+        try {
+          const j = await gh(`/repos/${full}/actions/runs/${run.id}/jobs`);
+          const job = j.jobs && j.jobs[0];
+          if (job && job.steps && job.steps.length) {
+            pct = Math.round(job.steps.filter(s => s.status === 'completed').length * 100 / job.steps.length);
+            const cur = job.steps.find(s => s.status === 'in_progress');
+            schritt = cur ? schrittName(cur.name) : '';
+          }
+        } catch (e) {}
+      }
+      upd(run, schritt, pct);
+      if (run.status === 'completed') return run;
+    } else upd(null, 'Warte auf GitHub …', null);
+    await sleep(POLL);
+  }
+  return null;
+}
+async function versionZuRun(full, run) {
+  for (let t = 0; t < 5; t++) {
+    try { return await gh(`/repos/${full}/releases/tags/v1.0.${run.run_number}`); }
+    catch (e) { if (e.status !== 404) throw e; }
+    await sleep(2500);
+  }
+  try { return await gh(`/repos/${full}/releases/latest`); } catch (e) { return null; }
+}
+const apkVon = rel => rel && (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+
+/* ================= Dialoge ================= */
+function dialog(html, onOpen) {
+  return new Promise(res => {
+    const m = $('#modal'), b = $('#modalBox');
+    b.innerHTML = html; m.classList.add('an');
+    const zu = v => { m.classList.remove('an'); b.innerHTML = ''; m.onclick = null; res(v); };
+    m.onclick = e => { if (e.target === m) zu(false); };
+    if (onOpen) onOpen(b, zu);
+  });
+}
+function frage({ titel, text, ok = 'OK', abbrechen = 'Abbrechen', rot = false, tippen = '' }) {
+  return dialog(`<h3>${esc(titel)}</h3><div class="stack"><div>${text}</div>
+    ${tippen ? `<div><label class="feld">Zur Bestätigung <code>${esc(tippen)}</code> eintippen</label><input type="text" id="dlgIn" autocomplete="off" autocapitalize="off"></div>` : ''}
+    <div class="knoepfe"><button class="btn sec" id="dlgNein">${esc(abbrechen)}</button><button class="btn ${rot ? 'rot' : ''}" id="dlgJa" ${tippen ? 'disabled' : ''}>${esc(ok)}</button></div></div>`,
+  (b, zu) => {
+    $('#dlgNein', b).onclick = () => zu(false);
+    $('#dlgJa', b).onclick = () => zu(true);
+    if (tippen) { const i = $('#dlgIn', b); i.oninput = () => { $('#dlgJa', b).disabled = i.value.trim() !== tippen; }; setTimeout(() => i.focus(), 50); }
+  });
+}
+
+/* APK laden + installieren */
+let dlZu = null;
+window.rmDl = (p, msg) => {
+  const bar = $('#dlBar'), txt = $('#dlTxt');
+  if (!bar) return;
+  if (p === -1) { txt.innerHTML = '<span class="fehler">' + esc(msg || 'Fehler beim Laden') + '</span>'; $('#dlOk').textContent = 'Schließen'; return; }
+  if (p >= 0) bar.style.width = p + '%';
+  if (p === 100 && msg === 'ok') { txt.textContent = 'Geladen – der Installer öffnet sich …'; setTimeout(() => dlZu && dlZu(true), 1800); }
+  else txt.textContent = p >= 0 ? 'Lade APK … ' + p + ' %' : 'Lade APK …';
+};
+async function installieren(rel) {
+  const a = apkVon(rel);
+  if (!a) { toast('In dieser Version ist keine APK'); return; }
+  if (!RM) { openExt(a.browser_download_url); return; }
+  if (!RM.canInstall()) {
+    const ok = await frage({ titel: 'Installieren erlauben', text: 'Damit der Repo Manager Apps installieren darf, einmal <b>„Unbekannte Apps installieren“</b> für den Repo Manager einschalten. Danach zurück und nochmal auf <b>Installieren</b> tippen.', ok: 'Zur Einstellung' });
+    if (ok) RM.openInstallSettings();
+    return;
+  }
+  dialog(`<h3>⬇️ ${esc(a.name)}</h3><div class="mut" id="dlTxt">Lade APK …</div><div class="balken"><i id="dlBar"></i></div>
+    <div class="mut klein" style="margin-top:8px">${groesse(a.size)}</div><div style="margin-top:14px"><button class="btn sec voll" id="dlOk">Im Hintergrund weiter</button></div>`,
+  (b, zu) => { dlZu = zu; $('#dlOk', b).onclick = () => zu(false); });
+  RM.installApk(a.url, S.token, a.name);
+}
+function mailText(full, rel) {
+  const a = apkVon(rel);
+  const name = rel.name || rel.tag_name;
+  const body = `Neue Version: ${name}\n\n` + (a ? `APK direkt herunterladen:\n${a.browser_download_url}\n\n` : '') + `Version ansehen:\n${rel.html_url}\n\nRepository: https://github.com/${full}\n`;
+  return { betreff: name + ' – APK zum Installieren', body };
+}
+function perMail(full, rel) {
+  const m = mailText(full, rel);
+  openExt('mailto:' + encodeURIComponent(S.email || '') + '?subject=' + encodeURIComponent(m.betreff) + '&body=' + encodeURIComponent(m.body));
+}
+function versionKnoepfe(id) {
+  return `<div class="knoepfe" id="${id}">
+    <button class="btn" data-a="inst">⬇️ Installieren</button>
+    <button class="btn sec" data-a="mail">✉️ Per Mail</button>
+    <button class="btn sec" data-a="teilen">↗️ Teilen</button>
+    <button class="btn sec" data-a="kopie">🔗 Link kopieren</button></div>`;
+}
+function versionKnoepfeBinden(el, full, rel) {
+  if (!el) return;
+  $('[data-a=inst]', el).onclick = () => installieren(rel);
+  $('[data-a=mail]', el).onclick = () => perMail(full, rel);
+  $('[data-a=teilen]', el).onclick = () => { const m = mailText(full, rel); teilen(m.body); };
+  $('[data-a=kopie]', el).onclick = () => { const a = apkVon(rel); kopieren(a ? a.browser_download_url : rel.html_url); };
+}
+
+/* ================= Symbol (Icon) ================= */
+function ladeBild(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => res(img); img.onerror = () => rej(new Error('Bild konnte nicht gelesen werden'));
+    img.src = url;
+  });
+}
+function autoSymbol(text) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, 0, 512); lg.addColorStop(0, '#9AD4FF'); lg.addColorStop(.5, '#4DB0FA'); lg.addColorStop(1, '#2490EC');
+  g.fillStyle = lg; g.fillRect(0, 0, 512, 512);
+  const hl = g.createLinearGradient(0, 0, 0, 260); hl.addColorStop(0, 'rgba(255,255,255,.45)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = hl; g.fillRect(0, 0, 512, 260);
+  const z = (String(text || '?').trim().match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
+  g.fillStyle = '#fff'; g.font = '800 250px system-ui,Roboto,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(21,93,166,.55)'; g.shadowOffsetY = 10; g.shadowBlur = 18;
+  g.fillText(z, 256, 270);
+  return c;
+}
+function eckFarbe(img) {
+  const c = document.createElement('canvas'); c.width = c.height = 40; const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, 40, 40);
+  const d = g.getImageData(0, 0, 40, 40).data; let r = 0, gg = 0, b = 0, n = 0;
+  for (const [x, y] of [[1, 1], [38, 1], [1, 38], [38, 38]]) { const i = (y * 40 + x) * 4; if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; } }
+  if (!n) return '#FFFFFF';
+  const h = v => Math.round(v / n).toString(16).padStart(2, '0');
+  return ('#' + h(r) + h(gg) + h(b)).toUpperCase();
+}
+function zeichne(img, groesse, box, bg) {
+  const c = document.createElement('canvas'); c.width = c.height = groesse; const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, groesse, groesse); }
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const s = Math.min(box / w, box / h), dw = w * s, dh = h * s;
+  g.drawImage(img, (groesse - dw) / 2, (groesse - dh) / 2, dw, dh);
+  return c;
+}
+const png64 = c => c.toDataURL('image/png').split(',')[1];
+/** Alle Android-Symbolgrößen erzeugen. zoom 0.5 … 1 */
+function symbolDateien(img, bg, zoom) {
+  const legacy = {};
+  for (const [d, px] of Object.entries(Vorlage.ICON_GROESSEN)) legacy[d] = png64(zeichne(img, px, px * zoom, bg));
+  return { fg: png64(zeichne(img, 432, 324 * zoom, null)), www: png64(zeichne(img, 512, 512 * zoom, bg)), legacy };
+}
+function symbolVorschau(img, bg, zoom, ziel) {
+  const fg = zeichne(img, 432, 324 * zoom, null);
+  ziel.innerHTML = '';
+  for (const form of ['squircle', 'kreis']) {
+    const c = document.createElement('canvas'); c.width = c.height = 144; c.className = form; const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, 144, 144);
+    g.drawImage(fg, 72, 72, 288, 288, 0, 0, 144, 144);
+    ziel.appendChild(c);
+  }
+}
+
+/** Formular-Baustein: HTML, Symbol, Zusatzdateien */
+function dateiFelder(p, { htmlPflicht, symbolText }) {
+  return `
+  <div><label class="feld">HTML-Datei${htmlPflicht ? ' *' : ' (neue Version)'}</label>
+    <div class="datei"><label class="btn sec klein" for="${p}Html">📄 Wählen</label><input type="file" id="${p}Html" accept=".html,.htm,text/html">
+    <span class="name" id="${p}HtmlN">${htmlPflicht ? 'keine Datei gewählt' : 'unverändert lassen'}</span></div></div>
+  <div><label class="feld">App-Symbol (PNG/JPG${symbolText ? ', ' + symbolText : ''})</label>
+    <div class="datei"><label class="btn sec klein" for="${p}Ico">🖼️ Wählen</label><input type="file" id="${p}Ico" accept="image/*">
+    <span class="name" id="${p}IcoN">${symbolText ? 'unverändert lassen' : 'ohne Bild: Anfangsbuchstabe'}</span></div>
+    <div id="${p}IcoBox" style="display:none;margin-top:12px">
+      <div class="vorschau"><div id="${p}Prev" class="vorschau"></div>
+        <div class="grow" style="flex:1;min-width:160px">
+          <div class="zeile"><label class="feld" style="margin:0">Hintergrund</label><input type="color" id="${p}Bg" value="#FFFFFF"></div>
+          <label class="feld" style="margin-top:8px">Größe im Symbol</label><input type="range" id="${p}Zoom" min="50" max="100" value="100">
+        </div></div></div></div>
+  <div><label class="feld">Weitere Dateien (optional, z. B. Bilder, .js)</label>
+    <div class="datei"><label class="btn sec klein" for="${p}Ext">📎 Wählen</label><input type="file" id="${p}Ext" multiple>
+    <span class="name" id="${p}ExtN">keine</span></div></div>`;
+}
+function dateiFelderBinden(el, p, nameFn, mitAuto) {
+  const st = { html: null, img: null, auto: !!mitAuto, extra: [] };
+  const html = $('#' + p + 'Html', el), ico = $('#' + p + 'Ico', el), ext = $('#' + p + 'Ext', el);
+  const bg = $('#' + p + 'Bg', el), zoom = $('#' + p + 'Zoom', el), box = $('#' + p + 'IcoBox', el), prev = $('#' + p + 'Prev', el);
+  const neuZeichnen = () => { const img = st.img || (st.auto ? autoSymbol(nameFn()) : null); if (img) { box.style.display = ''; symbolVorschau(img, bg.value, zoom.value / 100, prev); } };
+  st.redraw = neuZeichnen;
+  html.onchange = () => { st.html = html.files[0] || null; const n = $('#' + p + 'HtmlN', el); n.textContent = st.html ? st.html.name + ' · ' + groesse(st.html.size) : 'keine Datei gewählt'; n.classList.toggle('ok', !!st.html); };
+  ico.onchange = async () => {
+    const f = ico.files[0]; if (!f) return;
+    try { st.img = await ladeBild(f); bg.value = eckFarbe(st.img); const n = $('#' + p + 'IcoN', el); n.textContent = f.name; n.classList.add('ok'); neuZeichnen(); }
+    catch (e) { toast(e.message); }
+  };
+  ext.onchange = () => { st.extra = Array.from(ext.files); const n = $('#' + p + 'ExtN', el); n.textContent = st.extra.length ? st.extra.map(f => f.name).join(', ') : 'keine'; n.classList.toggle('ok', st.extra.length > 0); };
+  bg.oninput = neuZeichnen; zoom.oninput = neuZeichnen;
+  if (mitAuto) { bg.value = '#4DB0FA'; neuZeichnen(); }
+  st.symbole = () => { const img = st.img || (st.auto ? autoSymbol(nameFn()) : null); return img ? { icons: symbolDateien(img, bg.value, zoom.value / 100), bg: bg.value.toUpperCase() } : null; };
+  st.extraB64 = async () => Promise.all(st.extra.map(async f => ({ name: f.name, b64: abToB64(await f.arrayBuffer()) })));
+  return st;
+}
+
+/** Fortschrittsanzeige für einen Ablauf */
+function ablauf(el, namen) {
+  el.innerHTML = `<ul class="schritte">${namen.map((n, i) => `<li class="warte" data-i="${i}"><span class="i">○</span><span class="x">${esc(n)}<small></small></span></li>`).join('')}</ul>`;
+  const li = i => $(`li[data-i="${i}"]`, el);
+  return {
+    start(i, t) { const l = li(i); l.classList.remove('warte'); $('.i', l).innerHTML = '<span class="drehen">⏳</span>'; if (t != null) $('small', l).textContent = t; },
+    info(i, t, pct) { const l = li(i); $('small', l).innerHTML = esc(t || '') + (pct != null ? `<div class="balken"><i style="width:${pct}%"></i></div>` : ''); },
+    ok(i, t) { const l = li(i); l.classList.remove('warte'); $('.i', l).textContent = '✅'; $('small', l).textContent = t || ''; },
+    fehler(i, t) { const l = li(i); l.classList.remove('warte'); $('.i', l).textContent = '❌'; $('small', l).innerHTML = '<span class="fehler">' + esc(t) + '</span>'; }
+  };
+}
+
+/** Build abwarten und Ergebnis anzeigen (für Neue App / Neue Version) */
+async function buildUndErgebnis(full, sha, ab, idx, ergebnisEl) {
+  ab.start(idx, 'Dauert meist 2–4 Minuten …');
+  const lebt = () => document.body.contains(ergebnisEl);
+  const run = await buildBeobachten(full, sha, (run, schritt, pct) => {
+    if (!run) { ab.info(idx, schritt); return; }
+    if (run.status !== 'completed') ab.info(idx, (schritt ? schritt + ' · ' : (run.status === 'queued' ? 'In der Warteschlange · ' : '')) + 'läuft seit ' + dauer(run.run_started_at || run.created_at), pct);
+  }, lebt);
+  if (!run) { if (lebt()) ab.fehler(idx, 'Kein Ergebnis – bitte später im Repo unter „Builds“ nachsehen.'); return; }
+  if (run.conclusion !== 'success') {
+    ab.fehler(idx, 'Build fehlgeschlagen (' + (run.conclusion || 'abgebrochen') + ')');
+    ergebnisEl.innerHTML = `<div class="knoepfe"><button class="btn sec" id="erLog">📄 Protokoll öffnen</button></div>`;
+    $('#erLog', ergebnisEl).onclick = () => openExt(run.html_url);
+    return;
+  }
+  ab.ok(idx, 'Fertig in ' + dauer(run.run_started_at || run.created_at, run.updated_at) + ' Min.');
+  ab.start(idx + 1, 'Version wird gesucht …');
+  const rel = await versionZuRun(full, run);
+  if (!rel) { ab.fehler(idx + 1, 'Version nicht gefunden'); return; }
+  const a = apkVon(rel);
+  ab.ok(idx + 1, (rel.name || rel.tag_name) + (a ? ' · ' + groesse(a.size) : ''));
+  ergebnisEl.innerHTML = `<div class="hinweis" style="margin-bottom:14px">🎉 <b>${esc(rel.name || rel.tag_name)}</b> ist fertig. GitHub schickt dir zusätzlich eine Mail mit dem Link, wenn die Benachrichtigung an ist.</div>${versionKnoepfe('erK')}`;
+  versionKnoepfeBinden($('#erK', ergebnisEl), full, rel);
+}
+
+/* ================= Ansichten ================= */
+const view = $('#view');
+function setzeKopf(titel, zurueck, neuladen) {
+  $('#titel').textContent = titel;
+  $('#zurueck').classList.toggle('weg', !zurueck);
+  $('#neuladen').classList.toggle('weg', !neuladen);
+}
+function navAn(name) { $$('nav.unten .btn').forEach(b => b.classList.toggle('an', b.dataset.nav === name)); }
+function geh(hash, ersetzen) {
+  if (location.hash === hash) { zeige(); return; }
+  if (ersetzen) { history.replaceState(null, '', hash); zeige(); } else location.hash = hash;
+}
+$$('nav.unten .btn').forEach(b => b.onclick = () => geh('#/' + b.dataset.nav, true));
+$('#zurueck').onclick = () => { if (history.length > 1) history.back(); else geh('#/repos', true); };
+$('#neuladen').onclick = () => { S.repos = null; zeige(); };
+window.addEventListener('hashchange', zeige);
+
+function zeige() {
+  S.vt++;
+  window.scrollTo(0, 0);
+  const teile = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  if (!S.token && teile[0] !== 'konto') { history.replaceState(null, '', '#/konto'); return zeigeKonto(); }
+  switch (teile[0]) {
+    case 'neu': return zeigeNeu();
+    case 'konto': return zeigeKonto();
+    case 'repo': return zeigeRepo(teile[1] + '/' + teile[2], teile[3] || 'start');
+    default: return zeigeListe();
+  }
+}
+
+/* ---------- Liste ---------- */
+async function ladeRepos(neu) {
+  if (S.repos && !neu) return S.repos;
+  S.repos = await ghAlle('/user/repos?sort=pushed', null);
+  return S.repos;
+}
+async function zeigeListe() {
+  setzeKopf('Repo Manager', false, true); navAn('repos');
+  const vt = S.vt;
+  view.innerHTML = `<section class="card glass"><input type="search" id="suche" placeholder="🔍 Repo suchen …" value="${esc(S.suche)}">
+    <div class="seg4" style="margin:12px 0 4px">${[['alle', '📚', 'Alle'], ['privat', '🔒', 'Privat'], ['oeff', '🌐', 'Öffentlich'], ['arch', '🗄️', 'Archiviert']].map(([k, i, t]) => `<button class="btn ${S.filter === k ? 'an' : ''}" data-f="${k}"><span class="sym">${i}</span>${t}</button>`).join('')}</div></section>
+    <div id="liste"><div class="leer"><span class="drehen">⏳</span> Lade Repositories …</div></div>`;
+  $('#suche').oninput = e => { S.suche = e.target.value; male(); };
+  $$('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; $$('[data-f]').forEach(x => x.classList.toggle('an', x === b)); male(); });
+  let repos;
+  try { repos = await ladeRepos(); } catch (e) { if (vt === S.vt) $('#liste').innerHTML = `<div class="card glass fehler">${esc(e.message)}</div>`; return; }
+  if (vt !== S.vt) return;
+  function male() {
+    if (!repos) return;
+    const q = S.suche.trim().toLowerCase();
+    const l = repos.filter(r => (!q || (r.full_name + ' ' + (r.description || '')).toLowerCase().includes(q)) &&
+      (S.filter === 'alle' || (S.filter === 'privat' && r.private) || (S.filter === 'oeff' && !r.private) || (S.filter === 'arch' && r.archived)));
+    $('#liste').innerHTML = `<div class="mut klein" style="margin:0 4px 10px">${l.length} von ${repos.length} Repositories</div>` + (l.length ? l.map(r => `
+      <div class="repo glass" data-full="${esc(r.full_name)}">
+        <div class="sym ${r.private ? '' : 'pub'}">${r.private ? '🔒' : '🌐'}</div>
+        <div style="flex:1;min-width:0"><div class="t">${r.owner.login !== (S.user && S.user.login) ? esc(r.owner.login) + ' / ' : ''}${esc(r.name)}</div>
+          ${r.description ? `<div class="d">${esc(r.description)}</div>` : ''}
+          <div><span class="badge ${r.private ? '' : 'pub'}">${r.private ? 'Privat' : 'Öffentlich'}</span>${r.archived ? '<span class="badge gelb">Archiviert</span>' : ''}${r.fork ? '<span class="badge">Fork</span>' : ''}<span class="badge pub">🕑 ${vor(r.pushed_at)}</span></div>
+        </div><div style="font-size:24px;color:var(--b3);align-self:center">›</div></div>`).join('') : '<div class="leer">Keine Treffer</div>');
+    $$('.repo[data-full]').forEach(d => d.onclick = () => geh('#/repo/' + d.dataset.full.split('/').map(encodeURIComponent).join('/') + '/start'));
+  }
+  male();
+}
+
+/* ---------- Konto ---------- */
+const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo,workflow,delete_repo&description=Repo%20Manager';
+async function anmelden(token) {
+  const old = S.token; S.token = token;
+  try {
+    const r = await gh('/user', { raw: true });
+    const sc = (r.headers.get('x-oauth-scopes') || '').split(',').map(s => s.trim()).filter(Boolean);
+    S.user = { login: r.data.login, name: r.data.name, avatar: r.data.avatar_url, email: r.data.email };
+    S.scopes = r.headers.has('x-oauth-scopes') ? sc : null;
+    store.set('token', token); store.set('user', S.user); store.set('scopes', S.scopes);
+    if (!S.email && r.data.email) { S.email = r.data.email; store.set('email', S.email); }
+    S.repos = null;
+    return true;
+  } catch (e) { S.token = old; throw e; }
+}
+function zeigeKonto() {
+  setzeKopf('Konto', false); navAn('konto');
+  const fehlt = S.scopes ? ['repo', 'workflow', 'delete_repo'].filter(s => !S.scopes.includes(s)) : [];
+  const anleitung = `
+    <ol class="anleitung">
+      <li>Auf <b>„Token bei GitHub erstellen“</b> tippen und bei GitHub anmelden.</li>
+      <li>Die Haken bei <code>repo</code>, <code>workflow</code> und <code>delete_repo</code> sind schon gesetzt. Bei <b>Ablauf</b> (Expiration) z. B. „Kein Ablauf“ (No expiration) oder 1 Jahr wählen.</li>
+      <li>Ganz unten <b>„Token generieren“</b> (Generate token) tippen und den Code <code>ghp_…</code> kopieren.</li>
+      <li>Hier einfügen und <b>Anmelden</b> tippen.</li>
+    </ol>
+    <div class="mut klein">Falls die Seite nicht direkt aufgeht: Profilbild → Einstellungen (Settings) → Entwicklereinstellungen (Developer settings) → Persönliche Zugriffstoken (Personal access tokens) → Token (klassisch) (Tokens (classic)).</div>`;
+  view.innerHTML = S.token ? `
+    <section class="card glass"><div class="zeile">
+      ${S.user && S.user.avatar ? `<img class="avatar" src="${esc(S.user.avatar)}" alt="">` : '<div class="avatar"></div>'}
+      <div class="grow"><b style="font-size:19px">${esc(S.user ? (S.user.name || S.user.login) : '')}</b><div class="mut">@${esc(S.user ? S.user.login : '')}</div></div></div>
+      <hr>
+      <div class="klein">Rechte des Tokens: ${S.scopes ? ['repo', 'workflow', 'delete_repo'].map(s => `<span class="badge ${S.scopes.includes(s) ? '' : 'rot'}">${S.scopes.includes(s) ? '✓' : '✗'} ${s}</span>`).join('') : '<span class="badge">fein abgestimmtes Token</span>'}</div>
+      ${fehlt.length ? `<div class="hinweis warn" style="margin-top:10px">Es fehlt: <b>${fehlt.join(', ')}</b>. ${fehlt.includes('workflow') ? 'Ohne „workflow“ kann keine App angelegt werden.' : ''} ${fehlt.includes('delete_repo') ? 'Ohne „delete_repo“ können keine Repos gelöscht werden.' : ''}</div>` : ''}
+      <div class="knoepfe" style="margin-top:14px"><button class="btn sec" id="tokNeu">🔑 Token ändern</button><button class="btn rot" id="abmelden">Abmelden</button></div>
+    </section>
+    <section class="card glass stack"><h2>✉️ Link per Mail</h2>
+      <div><label class="feld">Meine E-Mail-Adresse (für „Per Mail“)</label><input type="email" id="email" value="${esc(S.email)}" placeholder="name@beispiel.de"></div>
+      <div class="hinweis">Zusätzlich schickt GitHub bei jeder neuen Version automatisch eine Mail an deine GitHub-Adresse – wenn im Repo die <b>Benachrichtigung</b> an ist (macht der Repo Manager bei neuen Apps von selbst) und auf github.com unter Einstellungen (Settings) → Benachrichtigungen (Notifications) bei <b>„Beobachten“ (Watching)</b> die E-Mail eingeschaltet ist.</div>
+      <button class="btn sec" id="ghNotif">GitHub-Benachrichtigungen öffnen</button>
+    </section>
+    <section class="card glass" id="selbst"><h2>📦 Repo Manager</h2><div class="mut" id="selbstTxt">Version ${esc(NB && NB.appVersion ? NB.appVersion() : '–')}</div>
+      <div class="knoepfe" style="margin-top:12px"><button class="btn sec" id="selbstCheck">Nach Update suchen</button></div></section>`
+    : `<section class="card glass stack"><h2>👋 Willkommen</h2>
+      <div>Der Repo Manager legt auf GitHub Repositories an, macht aus einer HTML-Datei und einem Symbol eine Android-App (APK) und verwaltet deine Repos.</div>
+      <div>Dafür braucht er einmal einen <b>Zugriffsschlüssel (Token)</b> von GitHub:</div>${anleitung}
+      <button class="btn voll" id="tokHol">🔑 Token bei GitHub erstellen</button>
+      <div><label class="feld">Token einfügen</label><input type="password" id="tok" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <button class="btn voll" id="tokOk">Anmelden</button><div id="tokErr"></div></section>`;
+  if (!S.token) {
+    $('#tokHol').onclick = () => openExt(TOKEN_URL);
+    $('#tokOk').onclick = async () => {
+      const t = $('#tok').value.trim(); if (!t) { toast('Bitte Token einfügen'); return; }
+      $('#tokOk').disabled = true; $('#tokErr').innerHTML = '';
+      try { await anmelden(t); toast('Angemeldet als ' + S.user.login); geh('#/repos', true); }
+      catch (e) { $('#tokErr').innerHTML = `<div class="fehler">${esc(e.message)}</div>`; $('#tokOk').disabled = false; }
+    };
+    return;
+  }
+  $('#email').onchange = e => { S.email = e.target.value.trim(); store.set('email', S.email); toast('Gespeichert'); };
+  $('#ghNotif').onclick = () => openExt('https://github.com/settings/notifications');
+  $('#tokNeu').onclick = () => dialog(`<h3>🔑 Neues Token</h3><div class="stack">${anleitung}<button class="btn sec voll" id="dTokHol">Token bei GitHub erstellen</button>
+      <input type="password" id="dTok" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="dErr"></div>
+      <div class="knoepfe"><button class="btn sec" id="dNein">Abbrechen</button><button class="btn" id="dJa">Speichern</button></div></div>`, (b, zu) => {
+    $('#dTokHol', b).onclick = () => openExt(TOKEN_URL);
+    $('#dNein', b).onclick = () => zu(false);
+    $('#dJa', b).onclick = async () => {
+      try { await anmelden($('#dTok', b).value.trim()); zu(true); toast('Token gespeichert'); zeigeKonto(); }
+      catch (e) { $('#dErr', b).innerHTML = `<div class="fehler">${esc(e.message)}</div>`; }
+    };
+  });
+  $('#abmelden').onclick = async () => {
+    if (!await frage({ titel: 'Abmelden?', text: 'Das Token wird von diesem Gerät entfernt. Auf GitHub bleibt alles, wie es ist.', ok: 'Abmelden', rot: true })) return;
+    ['token', 'user', 'scopes'].forEach(k => store.del(k)); S.token = ''; S.user = null; S.scopes = null; S.repos = null; zeigeKonto();
+  };
+  $('#selbstCheck').onclick = async () => {
+    const t = $('#selbstTxt'); t.innerHTML = '<span class="drehen">⏳</span> Suche …';
+    try {
+      const rel = await gh(`/repos/${S.user.login}/repo-manager/releases/latest`);
+      const hier = NB && NB.appVersion ? NB.appVersion() : '';
+      const neu = rel.tag_name.replace(/^v/, '');
+      const istNeuer = hier && neu.split('.').map(Number).reduce((acc, v, i) => acc !== 0 ? acc : v - (Number(hier.split('.')[i]) || 0), 0) > 0;
+      t.innerHTML = `Installiert: ${esc(hier || '–')} · Neueste: <b>${esc(neu)}</b>` + (istNeuer ? ' – <b>Update verfügbar</b>' : ' ✓');
+      if (istNeuer || !hier) { const k = document.createElement('div'); k.innerHTML = versionKnoepfe('selbstK'); $('#selbst').appendChild(k); versionKnoepfeBinden($('#selbstK'), S.user.login + '/repo-manager', rel); }
+    } catch (e) { t.innerHTML = `<span class="fehler">${esc(e.message)}</span>`; }
+  };
+}
+
+/* ---------- Neue App ---------- */
+function zeigeNeu() {
+  setzeKopf('Neue App', false); navAn('neu');
+  view.innerHTML = `
+    <section class="card glass stack" id="neuForm"><h2>📱 HTML wird zur App</h2>
+      <div><label class="feld">App-Name *</label><input type="text" id="nName" placeholder="z. B. WoMo Checkliste" maxlength="50"></div>
+      <div><label class="feld">Name des Repositorys</label><input type="text" id="nRepo" placeholder="wird aus dem App-Namen gebildet" autocapitalize="off" spellcheck="false"><div class="mut klein" id="nRepoInfo"></div></div>
+      <div><label class="feld">Beschreibung (optional)</label><input type="text" id="nBeschr" maxlength="200"></div>
+      <div><label class="feld">Sichtbarkeit</label><div class="radio"><button class="btn an" data-v="privat">🔒 Privat</button><button class="btn" data-v="oeff">🌐 Öffentlich</button></div></div>
+      ${dateiFelder('n', { htmlPflicht: true })}
+      <div class="schalter"><div class="grow"><b>Mail bei jeder neuen Version</b><span class="mut klein">GitHub schickt dir den Link zur APK</span></div><label class="sw"><input type="checkbox" id="nMail" checked><span></span></label></div>
+      <button class="btn voll" id="nLos">🚀 Repo anlegen &amp; APK bauen</button>
+    </section>
+    <section class="card glass" id="neuAblauf" style="display:none"><h2>⚙️ Fortschritt</h2><div id="nSchritte"></div><div id="nErgebnis" style="margin-top:14px"></div></section>`;
+  let privat = true, repoHand = false, pruefT = null;
+  $$('.radio .btn').forEach(b => b.onclick = () => { privat = b.dataset.v === 'privat'; $$('.radio .btn').forEach(x => x.classList.toggle('an', x === b)); });
+  const name = $('#nName'), repo = $('#nRepo'), info = $('#nRepoInfo');
+  const st = dateiFelderBinden(view, 'n', () => name.value, true);
+  const pruefe = () => {
+    clearTimeout(pruefT); const r = repo.value.trim();
+    if (!r) { info.textContent = ''; return; }
+    if (!/^[A-Za-z0-9._-]+$/.test(r)) { info.innerHTML = '<span class="fehler">Nur Buchstaben a–z, Ziffern, - _ .</span>'; return; }
+    info.textContent = 'Prüfe …';
+    pruefT = setTimeout(async () => {
+      try { await gh(`/repos/${S.user.login}/${r}`); info.innerHTML = '<span class="fehler">Gibt es schon – bitte anderen Namen wählen.</span>'; }
+      catch (e) { info.innerHTML = e.status === 404 ? `✓ frei: <code>${esc(S.user.login)}/${esc(r)}</code>` : ''; }
+    }, 500);
+  };
+  name.oninput = () => { if (!repoHand) repo.value = Vorlage.slug(name.value); pruefe(); st.redraw(); };
+  repo.oninput = () => { repoHand = !!repo.value; pruefe(); };
+  $('#nLos').onclick = async () => {
+    const app = name.value.trim(), r = repo.value.trim();
+    if (!app) { toast('Bitte einen App-Namen eingeben'); name.focus(); return; }
+    if (!r || !/^[A-Za-z0-9._-]+$/.test(r)) { toast('Bitte einen gültigen Repo-Namen eingeben'); repo.focus(); return; }
+    if (!st.html) { toast('Bitte die HTML-Datei wählen'); return; }
+    if (S.scopes && !S.scopes.includes('workflow')) { toast('Dem Token fehlt das Recht „workflow“ (siehe Konto)', 4000); return; }
+    $('#nLos').disabled = true;
+    $('#neuAblauf').style.display = '';
+    $('#neuAblauf').scrollIntoView({ behavior: 'smooth' });
+    const ab = ablauf($('#nSchritte'), ['Repository anlegen', 'App-Dateien vorbereiten', 'Hochladen', 'Mail-Benachrichtigung', 'APK bauen auf GitHub', 'Version fertig']);
+    let full = S.user.login + '/' + r, schritt = 0;
+    try {
+      ab.start(0);
+      const neu = await gh('/user/repos', { method: 'POST', body: { name: r, description: $('#nBeschr').value.trim() || app + ' – Android-App', private: privat, auto_init: true, has_wiki: false, has_projects: false } });
+      full = neu.full_name; S.repos = null;
+      ab.ok(0, full + (privat ? ' · privat' : ' · öffentlich'));
+      schritt = 1; ab.start(1);
+      const sym = st.symbole();
+      const files = Vorlage.dateien({ app, repo: neu.name, branch: neu.default_branch, iconBg: sym.bg }, { shell: true, html: abToB64(await st.html.arrayBuffer()), icons: sym.icons, extra: await st.extraB64() });
+      ab.ok(1, files.length + ' Dateien');
+      schritt = 2; ab.start(2);
+      const sha = await hochladen(full, neu.default_branch, files, 'App „' + app + '“ angelegt (Repo Manager)', (n, g) => ab.info(2, n + ' von ' + g, Math.round(n * 100 / g)), true);
+      ab.ok(2, 'Alle Dateien hochgeladen');
+      schritt = 3; ab.start(3);
+      if ($('#nMail').checked) { try { await gh(`/repos/${full}/subscription`, { method: 'PUT', body: { subscribed: true } }); ab.ok(3, 'An – GitHub meldet jede neue Version per Mail'); } catch (e) { ab.fehler(3, e.message); } }
+      else ab.ok(3, 'Aus');
+      schritt = 4;
+      await buildUndErgebnis(full, sha, ab, 4, $('#nErgebnis'));
+      const z = document.createElement('div'); z.style.marginTop = '14px';
+      z.innerHTML = `<button class="btn sec voll">📂 Zum Repository</button>`; z.firstChild.onclick = () => geh('#/repo/' + full + '/start');
+      $('#nErgebnis').appendChild(z);
+    } catch (e) {
+      ab.fehler(schritt, e.message);
+      $('#nLos').disabled = false;
+    }
+  };
+}
+
+/* ---------- Repo-Ansicht ---------- */
+async function zeigeRepo(full, tab) {
+  const vt = S.vt;
+  setzeKopf(full.split('/')[1], true, true); navAn('');
+  const tabs = [['start', '🏠', 'Übersicht'], ['versionen', '📦', 'Versionen'], ['builds', '🛠️', 'Builds'], ['einst', '⚙️', 'Einstellungen']];
+  view.innerHTML = `<div class="seg4">${tabs.map(([k, i, t]) => `<button class="btn ${k === tab ? 'an' : ''}" data-t="${k}"><span class="sym">${i}</span>${t}</button>`).join('')}</div><div id="rInhalt"><div class="leer"><span class="drehen">⏳</span> Lade …</div></div>`;
+  $$('[data-t]').forEach(b => b.onclick = () => geh('#/repo/' + full + '/' + b.dataset.t, true));
+  let repo;
+  try { repo = await gh('/repos/' + full); } catch (e) { if (vt === S.vt) $('#rInhalt').innerHTML = `<div class="card glass fehler">${esc(e.message)}</div>`; return; }
+  if (vt !== S.vt) return;
+  if (repo.full_name !== full) { geh('#/repo/' + repo.full_name + '/' + tab, true); return; }
+  const el = $('#rInhalt');
+  const ctx = { full, repo, vt, el, lebt: () => vt === S.vt };
+  try {
+    if (tab === 'versionen') await tabVersionen(ctx);
+    else if (tab === 'builds') await tabBuilds(ctx);
+    else if (tab === 'einst') await tabEinst(ctx);
+    else await tabStart(ctx);
+  } catch (e) { if (ctx.lebt()) el.innerHTML += `<div class="card glass fehler">${esc(e.message)}</div>`; }
+}
+function kopfKarte(repo) {
+  return `<section class="card glass"><div class="zeile"><div class="grow"><div style="font-size:19px;font-weight:800;word-break:break-word">${esc(repo.name)}</div>
+    ${repo.description ? `<div class="mut">${esc(repo.description)}</div>` : ''}
+    <div><span class="badge ${repo.private ? '' : 'pub'}">${repo.private ? '🔒 Privat' : '🌐 Öffentlich'}</span>${repo.archived ? '<span class="badge gelb">Archiviert</span>' : ''}${repo.size ? `<span class="badge pub">${groesse(repo.size * 1024)}</span>` : ''}<span class="badge pub">🕑 ${vor(repo.pushed_at)}</span></div></div></div>
+    <div class="knoepfe" style="margin-top:12px"><button class="btn sec klein" id="aufGh">↗️ Auf GitHub öffnen</button></div></section>`;
+}
+
+/* Übersicht */
+async function tabStart(ctx) {
+  const { full, repo, el } = ctx;
+  el.innerHTML = kopfKarte(repo) + `
+    <section class="card glass" id="kVersion"><h2>📦 Neueste Version</h2><div class="mut"><span class="drehen">⏳</span> Lade …</div></section>
+    <section class="card glass" id="kBuild"><h2>🛠️ Letzter Build</h2><div class="mut"><span class="drehen">⏳</span> Lade …</div></section>
+    <section class="card glass" id="kHoch"><h2>⬆️ Neue Version</h2><div class="mut"><span class="drehen">⏳</span> Prüfe Repository …</div></section>`;
+  $('#aufGh').onclick = () => openExt(repo.html_url);
+  ladeVersionKarte(ctx);
+  ladeBuildKarte(ctx);
+  ladeHochKarte(ctx);
+}
+async function ladeVersionKarte(ctx) {
+  const k = $('#kVersion'); if (!k) return;
+  let rel = null;
+  try { rel = await gh(`/repos/${ctx.full}/releases/latest`); } catch (e) { if (e.status !== 404) { k.innerHTML = `<h2>📦 Neueste Version</h2><div class="fehler">${esc(e.message)}</div>`; return; } }
+  if (!ctx.lebt()) return;
+  if (!rel) { k.innerHTML = '<h2>📦 Neueste Version</h2><div class="mut">Noch keine Version (Release) vorhanden.</div>'; return; }
+  const a = apkVon(rel);
+  k.innerHTML = `<h2>📦 ${esc(rel.name || rel.tag_name)}</h2><div class="mut" style="margin-bottom:12px">${datum(rel.published_at || rel.created_at)}${a ? ' · ' + groesse(a.size) + ' · ' + a.download_count + '× geladen' : ' · keine APK'}</div>${a ? versionKnoepfe('vK') : `<button class="btn sec" id="vOff">Version auf GitHub öffnen</button>`}`;
+  if (a) versionKnoepfeBinden($('#vK'), ctx.full, rel); else $('#vOff').onclick = () => openExt(rel.html_url);
+}
+async function ladeBuildKarte(ctx) {
+  const k = $('#kBuild'); if (!k) return;
+  let runs;
+  try { runs = (await gh(`/repos/${ctx.full}/actions/runs?per_page=1`)).workflow_runs; } catch (e) { k.innerHTML = `<h2>🛠️ Letzter Build</h2><div class="fehler">${esc(e.message)}</div>`; return; }
+  if (!ctx.lebt()) return;
+  const run = runs[0];
+  if (!run) { k.innerHTML = '<h2>🛠️ Letzter Build</h2><div class="mut">Noch kein Build.</div>'; return; }
+  const zeichneRun = (run, schritt, pct) => {
+    const laeuft = run.status !== 'completed';
+    k.innerHTML = `<h2>🛠️ Letzter Build <span class="rechts">#${run.run_number}</span></h2>
+      <div class="eintrag" style="padding-top:0"><span class="status">${laeuft ? '<span class="drehen">⏳</span>' : run.conclusion === 'success' ? '✅' : run.conclusion === 'cancelled' ? '⏹️' : '❌'}</span>
+      <div class="grow"><div class="t">${esc(run.display_title || run.name)}</div><div class="mut klein">${laeuft ? esc((schritt ? schritt + ' · ' : '') + 'läuft seit ' + dauer(run.run_started_at || run.created_at)) : datum(run.updated_at) + ' · Dauer ' + dauer(run.run_started_at || run.created_at, run.updated_at)}</div>
+      ${laeuft && pct != null ? `<div class="balken"><i style="width:${pct}%"></i></div>` : ''}</div></div>
+      <div class="knoepfe" style="margin-top:8px"><button class="btn sec klein" id="bLog">📄 Protokoll</button>${!laeuft && run.conclusion !== 'success' ? '<button class="btn klein" id="bNeu">🔁 Nochmal versuchen</button>' : ''}</div>`;
+    $('#bLog').onclick = () => openExt(run.html_url);
+    const nb = $('#bNeu'); if (nb) nb.onclick = async () => { try { await gh(`/repos/${ctx.full}/actions/runs/${run.id}/rerun`, { method: 'POST' }); toast('Build neu gestartet'); setTimeout(() => ctx.lebt() && ladeBuildKarte(ctx), 2500); } catch (e) { toast(e.message, 4000); } };
+  };
+  zeichneRun(run, '', null);
+  if (run.status !== 'completed') {
+    const fertig = await buildBeobachten(ctx.full, run.head_sha, (r, s, p) => r && ctx.lebt() && $('#kBuild') && zeichneRun(r, s, p), ctx.lebt);
+    if (fertig && ctx.lebt()) { zeichneRun(fertig); ladeVersionKarte(ctx); }
+  }
+}
+async function ladeHochKarte(ctx) {
+  const k = $('#kHoch'); const { full, repo } = ctx;
+  let cfg = null, leer = false, fremd = false;
+  try {
+    cfg = await leseConfig(full);
+    if (!cfg) {
+      leer = !(await kopfSha(full, repo.default_branch));
+      if (!leer) fremd = await existiert(full, 'app/build.gradle.kts') || await existiert(full, 'app/build.gradle');
+    }
+  } catch (e) { k.innerHTML = `<h2>⬆️ Neue Version</h2><div class="fehler">${esc(e.message)}</div>`; return; }
+  if (!ctx.lebt()) return;
+  if (repo.archived) { k.innerHTML = '<h2>⬆️ Neue Version</h2><div class="mut">Archivierte Repos sind schreibgeschützt. Unter „Einstellungen“ kannst du das Archivieren aufheben.</div>'; return; }
+  if (fremd) {
+    k.innerHTML = `<h2>⬆️ Neue Version</h2><div class="hinweis">Diese App wurde nicht mit dem Repo Manager angelegt (eigenes Android-Projekt). Neue Versionen entstehen hier durch Änderungen am Code. Einen neuen Build kannst du unter <b>„Builds“</b> starten.</div>`;
+    return;
+  }
+  const einrichten = !cfg;
+  k.innerHTML = `<h2>${einrichten ? '📱 Als App einrichten' : '⬆️ Neue Version hochladen'}</h2><div class="stack" id="hForm">
+    ${einrichten ? `<div class="hinweis">${leer ? 'Das Repository ist leer.' : 'In diesem Repository ist noch keine App.'} Wähle eine HTML-Datei – daraus wird eine Android-App gebaut.</div>
+      <div><label class="feld">App-Name *</label><input type="text" id="hName" value="${esc(repo.name)}" maxlength="50"></div>`
+      : `<div><label class="feld">App-Name</label><input type="text" id="hName" value="${esc(cfg.app)}" maxlength="50"></div>`}
+    ${dateiFelder('h', { htmlPflicht: einrichten, symbolText: einrichten ? '' : 'optional' })}
+    <div><label class="feld">Was ist neu? (erscheint in der Mail)</label><input type="text" id="hMsg" placeholder="z. B. Neue Startseite"></div>
+    <button class="btn voll" id="hLos">${einrichten ? '🚀 App einrichten &amp; bauen' : '⬆️ Hochladen &amp; APK bauen'}</button></div>
+    <div id="hAblauf" style="display:none;margin-top:14px"><div id="hSchritte"></div><div id="hErgebnis" style="margin-top:14px"></div></div>`;
+  const st = dateiFelderBinden(k, 'h', () => $('#hName').value, einrichten);
+  $('#hName').oninput = () => st.redraw();
+  $('#hLos').onclick = async () => {
+    const app = $('#hName').value.trim();
+    if (!app) { toast('Bitte einen App-Namen eingeben'); return; }
+    if (einrichten && !st.html) { toast('Bitte die HTML-Datei wählen'); return; }
+    const sym = st.symbole();
+    const nameNeu = !einrichten && app !== cfg.app;
+    if (!einrichten && !st.html && !sym && !st.extra.length && !nameNeu) { toast('Bitte mindestens eine Datei wählen oder den Namen ändern'); return; }
+    $('#hLos').disabled = true; $('#hAblauf').style.display = '';
+    const ab = ablauf($('#hSchritte'), ['Dateien vorbereiten', 'Hochladen', 'APK bauen auf GitHub', 'Version fertig']);
+    let schritt = 0;
+    try {
+      ab.start(0);
+      const basis = einrichten ? { app, repo: repo.name, branch: repo.default_branch } : Object.assign({}, cfg, { app, repo: repo.name, branch: cfg.branch || repo.default_branch });
+      if (sym) basis.iconBg = sym.bg;
+      let files = Vorlage.dateien(basis, { shell: einrichten, name: nameNeu, html: st.html ? abToB64(await st.html.arrayBuffer()) : null, icons: sym ? sym.icons : null, extra: await st.extraB64() });
+      if (einrichten && !leer) files = files.filter(f => f.path !== 'README.md');
+      ab.ok(0, files.length + ' Dateien');
+      schritt = 1; ab.start(1);
+      const msg = $('#hMsg').value.trim() || (einrichten ? 'App „' + app + '“ eingerichtet (Repo Manager)' : 'Neue Version (Repo Manager)');
+      const sha = await hochladen(full, basis.branch, files, msg, (n, g) => ab.info(1, n + ' von ' + g, Math.round(n * 100 / g)), false);
+      ab.ok(1, 'Hochgeladen');
+      if (einrichten) gh(`/repos/${full}/subscription`, { method: 'PUT', body: { subscribed: true } }).catch(() => {});
+      schritt = 2;
+      await buildUndErgebnis(full, sha, ab, 2, $('#hErgebnis'));
+      if (ctx.lebt()) { ladeVersionKarte(ctx); }
+    } catch (e) { ab.fehler(schritt, e.message); $('#hLos').disabled = false; }
+  };
+}
+
+/* Versionen */
+async function tabVersionen(ctx) {
+  const { full, el } = ctx;
+  const rels = await ghAlle(`/repos/${full}/releases`, null, 5);
+  if (!ctx.lebt()) return;
+  const gesamt = rels.reduce((s, r) => s + (r.assets || []).reduce((a, x) => a + x.size, 0), 0);
+  el.innerHTML = `<section class="card glass"><h2>🧹 Alte Versionen löschen</h2>
+      <div class="mut" style="margin-bottom:10px">${rels.length} Versionen · zusammen ${groesse(gesamt)}</div>
+      <div class="zeile"><span>Behalten: die neuesten</span><select id="vBehalt" style="width:auto">${[1, 2, 3, 5, 10].map(n => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <button class="btn rot voll" id="vWeg" style="margin-top:12px" ${rels.length <= 1 ? 'disabled' : ''}>🗑️ Ältere löschen</button>
+      <div class="mut klein" style="margin-top:6px">Löscht Version und Markierung (Tag). Der Code bleibt erhalten.</div></section>
+    <section class="card glass"><h2>📦 Alle Versionen</h2><div id="vListe">${rels.length ? '' : '<div class="leer">Keine Versionen</div>'}</div></section>`;
+  const latestId = (rels.find(r => !r.draft && !r.prerelease) || {}).id;
+  $('#vListe').innerHTML += rels.map(r => {
+    const a = apkVon(r);
+    return `<div class="eintrag" data-id="${r.id}"><div class="grow"><div class="t">${esc(r.name || r.tag_name)} ${r.id === latestId ? '<span class="badge">neueste</span>' : ''}${r.draft ? '<span class="badge gelb">Entwurf</span>' : ''}</div>
+      <div class="mut klein">${datum(r.published_at || r.created_at)}${a ? ' · ' + groesse(a.size) : ''}</div>
+      <div class="zeile" style="margin-top:8px">${a ? '<button class="btn klein" data-a="inst">⬇️ Installieren</button><button class="btn sec klein" data-a="mail">✉️</button>' : ''}<button class="btn rot klein" data-a="weg">🗑️ Löschen</button></div></div></div>`;
+  }).join('');
+  const loesche = async r => {
+    await gh(`/repos/${full}/releases/${r.id}`, { method: 'DELETE' });
+    try { await gh(`/repos/${full}/git/refs/tags/${encodeURIComponent(r.tag_name)}`, { method: 'DELETE' }); } catch (e) { if (e.status !== 422 && e.status !== 404) throw e; }
+  };
+  $$('#vListe .eintrag').forEach(d => {
+    const r = rels.find(x => String(x.id) === d.dataset.id);
+    const b = a => $(`[data-a=${a}]`, d);
+    if (b('inst')) b('inst').onclick = () => installieren(r);
+    if (b('mail')) b('mail').onclick = () => perMail(full, r);
+    b('weg').onclick = async () => {
+      if (!await frage({ titel: 'Version löschen?', text: `<b>${esc(r.name || r.tag_name)}</b> mit APK und Markierung löschen?`, ok: 'Löschen', rot: true })) return;
+      try { await loesche(r); toast('Gelöscht'); tabVersionen(ctx); } catch (e) { toast(e.message, 4000); }
+    };
+  });
+  $('#vWeg').onclick = async () => {
+    const n = Number($('#vBehalt').value);
+    const sortiert = rels.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const weg = sortiert.slice(n);
+    if (!weg.length) { toast('Nichts zu löschen'); return; }
+    if (!await frage({ titel: weg.length + ' Versionen löschen?', text: `Behalten werden die neuesten ${n}. Gelöscht werden:<br><span class="mut klein">${weg.map(r => esc(r.name || r.tag_name)).join(', ')}</span>`, ok: 'Löschen', rot: true })) return;
+    const btn = $('#vWeg'); btn.disabled = true; let i = 0, fehler = 0;
+    for (const r of weg) { btn.textContent = `Lösche ${++i} von ${weg.length} …`; try { await loesche(r); } catch (e) { fehler++; } }
+    toast(fehler ? `${weg.length - fehler} gelöscht, ${fehler} Fehler` : `${weg.length} Versionen gelöscht`);
+    if (ctx.lebt()) tabVersionen(ctx);
+  };
+}
+
+/* Builds */
+async function tabBuilds(ctx) {
+  const { full, el } = ctx;
+  const [runsD, artD, wfD] = await Promise.all([
+    gh(`/repos/${full}/actions/runs?per_page=50`),
+    gh(`/repos/${full}/actions/artifacts?per_page=100`).catch(() => ({ artifacts: [], total_count: 0 })),
+    gh(`/repos/${full}/actions/workflows`).catch(() => ({ workflows: [] }))
+  ]);
+  if (!ctx.lebt()) return;
+  const runs = runsD.workflow_runs, arts = artD.artifacts || [];
+  const wfs = (wfD.workflows || []).filter(w => w.state === 'active');
+  const artGr = arts.reduce((s, a) => s + a.size_in_bytes, 0);
+  const ico = r => r.status !== 'completed' ? '<span class="drehen">⏳</span>' : r.conclusion === 'success' ? '✅' : r.conclusion === 'cancelled' ? '⏹️' : r.conclusion === 'skipped' ? '⏭️' : '❌';
+  el.innerHTML = `
+    <section class="card glass"><h2>▶️ Build starten</h2>
+      ${wfs.length ? `<div class="mut" style="margin-bottom:10px">Baut den aktuellen Stand neu und veröffentlicht eine neue Version.</div>
+        ${wfs.length > 1 ? `<select id="bWf" style="margin-bottom:12px">${wfs.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>` : ''}
+        <button class="btn voll" id="bStart">▶️ Jetzt bauen</button>` : '<div class="mut">Keine Build-Abläufe (Workflows) in diesem Repository.</div>'}
+    </section>
+    <section class="card glass"><h2>🧹 Aufräumen</h2>
+      <div class="zeile"><div class="grow"><b>Build-Protokolle</b><div class="mut klein">${runsD.total_count} gespeichert</div></div><button class="btn rot klein" id="bRunsWeg" ${runs.length <= 5 ? 'disabled' : ''}>Alle bis auf 5 löschen</button></div>
+      <hr><div class="zeile"><div class="grow"><b>Artefakte</b><div class="mut klein">${artD.total_count || arts.length} · ${groesse(artGr)} Speicher</div></div><button class="btn rot klein" id="bArtWeg" ${arts.length ? '' : 'disabled'}>Alle löschen</button></div>
+    </section>
+    <section class="card glass"><h2>🛠️ Letzte Builds</h2>${runs.length ? runs.map(r => `
+      <div class="eintrag" data-url="${esc(r.html_url)}"><span class="status">${ico(r)}</span><div class="grow"><div class="t">${esc(r.display_title || r.name)}</div>
+      <div class="mut klein">#${r.run_number} · ${datum(r.created_at)}${r.status === 'completed' ? ' · ' + dauer(r.run_started_at || r.created_at, r.updated_at) : ' · läuft'}</div></div><span style="color:var(--b3);font-size:22px">›</span></div>`).join('') : '<div class="leer">Noch keine Builds</div>'}</section>`;
+  $$('.eintrag[data-url]').forEach(d => d.onclick = () => openExt(d.dataset.url));
+  const st = $('#bStart');
+  if (st) st.onclick = async () => {
+    const id = $('#bWf') ? $('#bWf').value : wfs[0].id;
+    st.disabled = true;
+    try { await gh(`/repos/${full}/actions/workflows/${id}/dispatches`, { method: 'POST', body: { ref: ctx.repo.default_branch } }); toast('Build gestartet – Status unter „Übersicht“'); setTimeout(() => ctx.lebt() && geh('#/repo/' + full + '/start', true), 1500); }
+    catch (e) { toast(/workflow_dispatch/i.test(e.message) ? 'Dieser Ablauf kann nicht von Hand gestartet werden.' : e.message, 4500); st.disabled = false; }
+  };
+  $('#bRunsWeg').onclick = async () => {
+    const alle = runsD.total_count > runs.length ? await ghAlle(`/repos/${full}/actions/runs`, 'workflow_runs', 10) : runs;
+    const weg = alle.filter(r => r.status === 'completed').slice(5);
+    if (!weg.length) { toast('Nichts zu löschen'); return; }
+    if (!await frage({ titel: weg.length + ' Build-Protokolle löschen?', text: 'Die letzten 5 bleiben. Versionen (APKs) sind davon nicht betroffen.', ok: 'Löschen', rot: true })) return;
+    const b = $('#bRunsWeg'); b.disabled = true; let n = 0;
+    await pool(weg, 3, async r => { try { await gh(`/repos/${full}/actions/runs/${r.id}`, { method: 'DELETE' }); } catch (e) {} b.textContent = `${++n} / ${weg.length}`; });
+    toast(weg.length + ' Protokolle gelöscht'); if (ctx.lebt()) tabBuilds(ctx);
+  };
+  $('#bArtWeg').onclick = async () => {
+    if (!await frage({ titel: 'Alle Artefakte löschen?', text: `${arts.length} Artefakte (${groesse(artGr)}) löschen. Das gibt Speicher bei GitHub frei. Versionen (APKs) bleiben.`, ok: 'Löschen', rot: true })) return;
+    const b = $('#bArtWeg'); b.disabled = true; let n = 0;
+    await pool(arts, 3, async a => { try { await gh(`/repos/${full}/actions/artifacts/${a.id}`, { method: 'DELETE' }); } catch (e) {} b.textContent = `${++n} / ${arts.length}`; });
+    toast('Artefakte gelöscht'); if (ctx.lebt()) tabBuilds(ctx);
+  };
+}
+
+/* Einstellungen */
+async function tabEinst(ctx) {
+  const { full, el } = ctx; let repo = ctx.repo;
+  const [abo, actions, cfg] = await Promise.all([
+    gh(`/repos/${full}/subscription`).then(d => !!(d && d.subscribed), () => false),
+    gh(`/repos/${full}/actions/permissions`).catch(() => null),
+    leseConfig(full).catch(() => null)
+  ]);
+  if (!ctx.lebt()) return;
+  const sch = (id, titel, text, an) => `<div class="schalter"><div class="grow"><b>${titel}</b><span class="mut klein">${text}</span></div><label class="sw"><input type="checkbox" id="${id}" ${an ? 'checked' : ''}><span></span></label></div>`;
+  el.innerHTML = kopfKarte(repo) + `
+    <section class="card glass"><h2>${repo.private ? '🔒' : '🌐'} Sichtbarkeit</h2>
+      <div style="margin-bottom:12px">Dieses Repository ist <b>${repo.private ? 'privat' : 'öffentlich'}</b>. ${repo.private ? 'Nur du (und eingeladene Personen) können es sehen.' : 'Jeder kann den Code sehen und die APK laden.'}</div>
+      <button class="btn voll ${repo.private ? '' : 'sec'}" id="eSicht">${repo.private ? '🌐 Öffentlich machen' : '🔒 Privat machen'}</button></section>
+    <section class="card glass stack"><h2>✏️ Allgemein</h2>
+      <div><label class="feld">Name</label><div class="zeile"><input type="text" id="eName" class="grow" value="${esc(repo.name)}" autocapitalize="off" spellcheck="false" style="flex:1"><button class="btn klein" id="eNameOk">Umbenennen</button></div></div>
+      <div><label class="feld">Beschreibung</label><input type="text" id="eBeschr" value="${esc(repo.description || '')}" maxlength="350"></div>
+      <div><label class="feld">Webseite</label><input type="text" id="eWeb" value="${esc(repo.homepage || '')}" placeholder="https://…" autocapitalize="off"></div>
+      <button class="btn voll" id="eSpeichern">💾 Speichern</button></section>
+    <section class="card glass"><h2>🔔 Benachrichtigung &amp; Builds</h2>
+      ${sch('eAbo', 'Mail bei neuer Version', 'Repository beobachten – GitHub schickt bei jeder Version eine Mail', abo)}
+      ${actions ? sch('eAct', 'Automatische Builds', 'GitHub Actions in diesem Repo erlauben', actions.enabled) : ''}
+    </section>
+    <section class="card glass"><h2>🧩 Funktionen</h2>
+      ${sch('eIss', 'Fehlerberichte (Issues)', 'Aufgaben und Fehler sammeln', repo.has_issues)}
+      ${sch('eWiki', 'Wiki', 'Eigene Hilfeseiten', repo.has_wiki)}
+      ${sch('eProj', 'Projekte (Projects)', 'Planungstafeln', repo.has_projects)}
+      ${sch('eDisk', 'Diskussionen (Discussions)', 'Forum zum Repository', repo.has_discussions)}
+    </section>
+    ${cfg ? `<section class="card glass"><h2>📱 App-Vorlage</h2><div class="mut" style="margin-bottom:12px">App „${esc(cfg.app)}“ · Paket <code>${esc(cfg.paket)}</code> · Vorlage ${esc(cfg.vorlage)}${cfg.vorlage < Vorlage.VERSION ? ' (neuere verfügbar)' : ''}</div>
+      <button class="btn sec voll" id="eHuelle">🔧 Android-Hülle neu aufbauen</button><div class="mut klein" style="margin-top:6px">Schreibt Gradle-, Kotlin- und Build-Dateien neu (HTML und Symbol bleiben) und baut eine neue Version.</div></section>` : ''}
+    <section class="card glass"><h2>⚠️ Gefahrenzone</h2>
+      <div class="stack"><button class="btn sec voll" id="eArch">${repo.archived ? '📂 Archivieren aufheben' : '🗄️ Archivieren (schreibgeschützt)'}</button>
+      <button class="btn rot voll" id="eLoesch">🗑️ Repository löschen</button></div></section>`;
+  $('#aufGh').onclick = () => openExt(repo.html_url);
+  const patch = async (body, ok) => { const r = await gh('/repos/' + full, { method: 'PATCH', body }); S.repos = null; toast(ok || 'Gespeichert'); return r; };
+  $('#eSicht').onclick = async () => {
+    const zuOeff = repo.private;
+    const ok = await frage(zuOeff
+      ? { titel: 'Öffentlich machen?', text: 'Danach kann <b>jeder</b> im Internet den Code, alle Versionen und die APK sehen und laden – auch den Signatur-Schlüssel der App im Repo.', ok: '🌐 Öffentlich machen', rot: true, tippen: repo.name }
+      : { titel: 'Privat machen?', text: 'Danach sehen nur noch du und eingeladene Personen das Repository. Sterne und Beobachter anderer Nutzer gehen dabei verloren.', ok: '🔒 Privat machen' });
+    if (!ok) return;
+    try { await patch({ private: !zuOeff }, zuOeff ? 'Jetzt öffentlich' : 'Jetzt privat'); zeigeRepo(full, 'einst'); } catch (e) { toast(e.message, 4500); }
+  };
+  $('#eNameOk').onclick = async () => {
+    const n = $('#eName').value.trim();
+    if (!n || n === repo.name) return;
+    if (!/^[A-Za-z0-9._-]+$/.test(n)) { toast('Nur Buchstaben a–z, Ziffern, - _ .'); return; }
+    if (!await frage({ titel: 'Umbenennen?', text: `<b>${esc(repo.name)}</b> → <b>${esc(n)}</b><br><span class="mut klein">Alte Links leitet GitHub weiter. Die App selbst (Paketname) bleibt gleich, Updates funktionieren weiter.</span>`, ok: 'Umbenennen' })) return;
+    try { const r = await patch({ name: n }, 'Umbenannt'); geh('#/repo/' + r.full_name + '/einst', true); } catch (e) { toast(e.message, 4500); }
+  };
+  $('#eSpeichern').onclick = async () => {
+    try { repo = await patch({ description: $('#eBeschr').value.trim(), homepage: $('#eWeb').value.trim() }); } catch (e) { toast(e.message, 4500); }
+  };
+  const feldSchalter = (id, feld) => { const i = $('#' + id); if (!i) return; i.onchange = async () => { try { await patch({ [feld]: i.checked }); } catch (e) { i.checked = !i.checked; toast(e.message, 4500); } }; };
+  feldSchalter('eIss', 'has_issues'); feldSchalter('eWiki', 'has_wiki'); feldSchalter('eProj', 'has_projects'); feldSchalter('eDisk', 'has_discussions');
+  $('#eAbo').onchange = async e => {
+    const an = e.target.checked;
+    try { if (an) await gh(`/repos/${full}/subscription`, { method: 'PUT', body: { subscribed: true } }); else await gh(`/repos/${full}/subscription`, { method: 'DELETE' }); toast(an ? 'Mail bei neuer Version: an' : 'Mail bei neuer Version: aus'); }
+    catch (er) { e.target.checked = !an; toast(er.message, 4500); }
+  };
+  const act = $('#eAct');
+  if (act) act.onchange = async () => {
+    try { await gh(`/repos/${full}/actions/permissions`, { method: 'PUT', body: { enabled: act.checked } }); toast(act.checked ? 'Builds erlaubt' : 'Builds ausgeschaltet'); }
+    catch (er) { act.checked = !act.checked; toast(er.message, 4500); }
+  };
+  const hu = $('#eHuelle');
+  if (hu) hu.onclick = async () => {
+    if (!await frage({ titel: 'Android-Hülle neu aufbauen?', text: 'Die Build-Dateien werden mit der aktuellen Vorlage neu geschrieben. Deine HTML-Datei, das Symbol und der Signatur-Schlüssel bleiben. Danach startet ein neuer Build.', ok: 'Neu aufbauen' })) return;
+    hu.disabled = true;
+    try {
+      const files = Vorlage.dateien(Object.assign({}, cfg, { repo: repo.name, branch: cfg.branch || repo.default_branch }), { shell: true });
+      await hochladen(full, cfg.branch || repo.default_branch, files, 'Android-Hülle aktualisiert (Repo Manager)', null, false);
+      toast('Hochgeladen – Build läuft'); geh('#/repo/' + full + '/start', true);
+    } catch (e) { toast(e.message, 4500); hu.disabled = false; }
+  };
+  $('#eArch').onclick = async () => {
+    const an = !repo.archived;
+    if (!await frage({ titel: an ? 'Archivieren?' : 'Archivieren aufheben?', text: an ? 'Das Repository wird schreibgeschützt: keine neuen Versionen, keine Änderungen. Kann jederzeit wieder aufgehoben werden.' : 'Das Repository wird wieder beschreibbar.', ok: an ? 'Archivieren' : 'Aufheben' })) return;
+    try { await patch({ archived: an }, an ? 'Archiviert' : 'Wieder aktiv'); zeigeRepo(full, 'einst'); } catch (e) { toast(e.message, 4500); }
+  };
+  $('#eLoesch').onclick = async () => {
+    if (!await frage({ titel: 'Repository endgültig löschen?', text: `<b>${esc(full)}</b> wird mit Code, allen Versionen und Builds <b>unwiderruflich</b> gelöscht.`, ok: '🗑️ Endgültig löschen', rot: true, tippen: repo.name })) return;
+    try { await gh('/repos/' + full, { method: 'DELETE' }); S.repos = null; toast('Gelöscht'); geh('#/repos', true); }
+    catch (e) { toast(e.status === 403 && S.scopes && !S.scopes.includes('delete_repo') ? 'Dem Token fehlt das Recht „delete_repo“ (siehe Konto).' : e.message, 5000); }
+  };
+}
+
+zeige();
+</script>
+</body>
+</html>

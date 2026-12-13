@@ -1,0 +1,10 @@
+{
+  "app": "Repo Manager",
+  "paket": "de.burkhard.repomanager",
+  "apk": "Repo-Manager",
+  "branch": "main",
+  "iconBg": "#4DB0FA",
+  "extras": true,
+  "vorlage": 1,
+  "erstellt": "2026-12-13"
+}

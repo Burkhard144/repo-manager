@@ -608,6 +608,7 @@ function zeige() {
   switch (teile[0]) {
     case 'neu': return zeigeNeu();
     case 'konto': return zeigeKonto();
+    case 'speicher': return zeigeSpeicher();
     case 'repo': return zeigeRepo(teile[1] + '/' + teile[2], teile[3] || 'start');
     default: return zeigeListe();
   }
@@ -623,8 +624,10 @@ async function zeigeListe() {
   setzeKopf('Repo Manager', false, true); navAn('repos');
   const vt = S.vt;
   view.innerHTML = `<section class="card glass"><input type="search" id="suche" placeholder="🔍 Repo suchen …" value="${esc(S.suche)}">
-    <div class="seg4" style="margin:12px 0 4px">${[['alle', '📚', 'Alle'], ['privat', '🔒', 'Privat'], ['oeff', '🌐', 'Öffentlich'], ['arch', '🗄️', 'Archiviert']].map(([k, i, t]) => `<button class="btn ${S.filter === k ? 'an' : ''}" data-f="${k}"><span class="sym">${i}</span>${t}</button>`).join('')}</div></section>
+    <div class="seg4" style="margin:12px 0 4px">${[['alle', '📚', 'Alle'], ['privat', '🔒', 'Privat'], ['oeff', '🌐', 'Öffentlich'], ['arch', '🗄️', 'Archiviert']].map(([k, i, t]) => `<button class="btn ${S.filter === k ? 'an' : ''}" data-f="${k}"><span class="sym">${i}</span>${t}</button>`).join('')}</div>
+    <button class="btn sec voll" id="zuSpeicher" style="margin-top:12px">🧹 Alte Artefakte löschen</button></section>
     <div id="liste"><div class="leer"><span class="drehen">⏳</span> Lade Repositories …</div></div>`;
+  $('#zuSpeicher').onclick = () => geh('#/speicher');
   $('#suche').oninput = e => { S.suche = e.target.value; male(); };
   $$('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; $$('[data-f]').forEach(x => x.classList.toggle('an', x === b)); male(); });
   let repos;
@@ -645,6 +648,80 @@ async function zeigeListe() {
     $$('.repo[data-full]').forEach(d => d.onclick = () => geh('#/repo/' + d.dataset.full.split('/').map(encodeURIComponent).join('/') + '/start'));
   }
   male();
+}
+
+/* ---------- Speicher: Artefakte aller Repos ---------- */
+const FRIST_TAGE = 3;
+async function zeigeSpeicher() {
+  setzeKopf('Speicher aufräumen', true, true); navAn('repos');
+  const vt = S.vt, lebt = () => vt === S.vt;
+  view.innerHTML = `<section class="card glass"><h2>🧹 Alte Artefakte</h2><div id="spStand"><span class="drehen">⏳</span> Lade Repositories …</div></section>`;
+  let repos; const funde = [], fehler = [];
+  try { repos = (await ladeRepos()).filter(r => S.user && r.owner.login === S.user.login); }
+  catch (e) { if (lebt()) $('#spStand').innerHTML = `<div class="fehler">${esc(e.message)}</div>`; return; }
+  if (!lebt()) return;
+  let n = 0;
+  await pool(repos, 4, async r => {
+    if (!lebt()) return;
+    try {
+      const arts = (await ghAlle(`/repos/${r.full_name}/actions/artifacts`, 'artifacts', 30)).filter(a => !a.expired);
+      if (arts.length) {
+        const rel = await gh(`/repos/${r.full_name}/releases?per_page=1`);
+        funde.push({ r, arts, gr: arts.reduce((s, a) => s + a.size_in_bytes, 0), version: rel.length > 0 });
+      }
+    } catch (e) { fehler.push(r.name + ': ' + e.message); }
+    if (lebt()) $('#spStand').innerHTML = `<span class="drehen">⏳</span> Prüfe Repos … ${++n} / ${repos.length}`;
+  });
+  if (!lebt()) return;
+  funde.sort((a, b) => b.gr - a.gr);
+  const summe = l => l.reduce((s, f) => s + f.gr, 0), anzahl = l => l.reduce((s, f) => s + f.arts.length, 0);
+  const aktiv = repos.filter(r => !r.archived);
+  view.innerHTML = `
+    <section class="card glass"><h2>🧹 Alte Artefakte</h2>
+      <div>${funde.length ? `<b>${groesse(summe(funde))}</b> · Artefakte: ${anzahl(funde)} · Repos: ${funde.length}` : fehler.length ? 'In den geprüften Repos liegen keine Artefakte.' : '✅ Alles sauber – in keinem Repo liegen Artefakte.'}</div>
+      ${fehler.length ? `<div class="hinweis warn" style="margin-top:10px">Nicht geprüft:<br>${fehler.map(esc).join('<br>')}</div>` : ''}
+      ${funde.map((f, i) => `<div class="schalter"><div class="grow"><b>${f.r.private ? '🔒' : '🌐'} ${esc(f.r.name)}</b><span class="mut klein">${f.arts.length} · ${groesse(f.gr)}${f.version ? '' : '<br>⚠️ Keine veröffentlichte Version – die APK liegt evtl. nur hier'}</span></div><label class="sw"><input type="checkbox" data-sp="${i}" ${f.version ? 'checked' : ''}><span></span></label></div>`).join('')}
+      ${funde.length ? '<button class="btn rot voll" id="spWeg" style="margin-top:14px"></button>' : ''}
+      <div class="mut klein" style="margin-top:10px">Repos und veröffentlichte Versionen (APKs) bleiben erhalten. Die Prozentanzeige bei GitHub sinkt erst zum Monatswechsel.</div></section>
+    <section class="card glass"><h2>⏱️ Automatisch aufräumen</h2>
+      <div style="margin-bottom:12px">GitHub löscht neue Artefakte und Build-Protokolle dann nach ${FRIST_TAGE} Tagen von selbst. Gilt nur für neue Builds.</div>
+      <button class="btn voll" id="spFrist" ${aktiv.length ? '' : 'disabled'}>Für alle ${aktiv.length} Repos einstellen</button><div id="spFristErg"></div></section>`;
+  const wahl = () => $$('[data-sp]').filter(c => c.checked).map(c => funde[c.dataset.sp]);
+  const weg = $('#spWeg');
+  const beschriften = () => { const w = wahl(); weg.disabled = !w.length; weg.textContent = w.length ? `🗑️ ${anzahl(w)} ${anzahl(w) === 1 ? 'Artefakt' : 'Artefakte'} löschen (${groesse(summe(w))})` : 'Nichts ausgewählt'; };
+  if (weg) {
+    beschriften(); $$('[data-sp]').forEach(c => c.onchange = beschriften);
+    weg.onclick = async () => {
+      const w = wahl(), liste = w.flatMap(f => f.arts.map(a => ({ a, full: f.r.full_name })));
+      const ohne = w.filter(f => !f.version).map(f => esc(f.r.name));
+      if (!await frage({ titel: `${liste.length} ${liste.length === 1 ? 'Artefakt' : 'Artefakte'} löschen?`, text: `${groesse(summe(w))} aus ${w.length === 1 ? 'einem Repo' : w.length + ' Repos'}. Das lässt sich nicht rückgängig machen. Veröffentlichte Versionen (APKs) bleiben.${ohne.length ? `<div class="hinweis warn" style="margin-top:10px">Ohne veröffentlichte Version: <b>${ohne.join(', ')}</b>. Eine APK, die nur hier liegt, ist danach weg.</div>` : ''}`, ok: 'Löschen', rot: true })) return;
+      if (!lebt()) return;
+      weg.disabled = true; $$('[data-sp]').forEach(c => c.disabled = true);
+      let ok = 0, letzter = '', stopp = false;
+      await pool(liste, 3, async x => {
+        if (stopp) return;
+        try { await gh(`/repos/${x.full}/actions/artifacts/${x.a.id}`, { method: 'DELETE' }); ok++; }
+        catch (e) { if (e.status === 404) ok++; else { letzter = e.message; if (e.status === 0 || e.status === 401 || /Abfragegrenze/.test(e.message)) stopp = true; } }
+        weg.textContent = `Lösche … ${ok} / ${liste.length}`;
+      });
+      if (ok === liste.length) toast(ok + (ok === 1 ? ' Artefakt' : ' Artefakte') + ' gelöscht');
+      else await frage({ titel: 'Nicht alles gelöscht', text: `${ok} von ${liste.length} gelöscht. ${esc(letzter)}`, ok: 'OK', abbrechen: 'Schließen' });
+      if (lebt()) zeigeSpeicher();
+    };
+  }
+  $('#spFrist').onclick = async () => {
+    if (!await frage({ titel: `Auf ${FRIST_TAGE} Tage stellen?`, text: `Gilt für ${aktiv.length} Repos. Neue Artefakte und Build-Protokolle löscht GitHub dann nach ${FRIST_TAGE} Tagen. Veröffentlichte Versionen (APKs) bleiben.`, ok: 'Einstellen' })) return;
+    if (!lebt()) return;
+    const b = $('#spFrist'); b.disabled = true; let ok = 0; const nicht = [];
+    await pool(aktiv, 3, async r => {
+      try { await gh(`/repos/${r.full_name}/actions/permissions/artifact-and-log-retention`, { method: 'PUT', body: { days: FRIST_TAGE } }); ok++; }
+      catch (e) { nicht.push(r.name + ': ' + e.message); }
+      b.textContent = `${ok + nicht.length} / ${aktiv.length}`;
+    });
+    if (!lebt()) return;
+    b.textContent = `✓ Bei ${ok} von ${aktiv.length} Repos eingestellt`;
+    if (nicht.length) { b.disabled = false; $('#spFristErg').innerHTML = `<div class="hinweis warn" style="margin-top:10px">Nicht eingestellt:<br>${nicht.map(esc).join('<br>')}</div>`; }
+  };
 }
 
 /* ---------- Konto ---------- */

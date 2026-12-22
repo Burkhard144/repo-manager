@@ -762,6 +762,7 @@ function zeigeKonto() {
     <section class="card glass stack"><h2>✉️ Link per Mail</h2>
       <div><label class="feld">Meine E-Mail-Adresse (für „Per Mail“)</label><input type="email" id="email" value="${esc(S.email)}" placeholder="name@beispiel.de"></div>
       <div class="hinweis">Zusätzlich schickt GitHub bei jeder neuen Version automatisch eine Mail an deine GitHub-Adresse – wenn im Repo die <b>Benachrichtigung</b> an ist (macht der Repo Manager bei neuen Apps von selbst) und auf github.com unter Einstellungen (Settings) → Benachrichtigungen (Notifications) bei <b>„Beobachten“ (Watching)</b> die E-Mail eingeschaltet ist.</div>
+      <button class="btn voll" id="aboAlle">🔔 Für alle Repos einschalten</button><div id="aboErg"></div>
       <button class="btn sec" id="ghNotif">GitHub-Benachrichtigungen öffnen</button>
     </section>
     <section class="card glass" id="selbst"><h2>📦 Repo Manager</h2><div class="mut" id="selbstTxt">Version ${esc(NB && NB.appVersion ? NB.appVersion() : '–')}</div>
@@ -783,6 +784,26 @@ function zeigeKonto() {
     return;
   }
   $('#email').onchange = e => { S.email = e.target.value.trim(); store.set('email', S.email); toast('Gespeichert'); };
+  $('#aboAlle').onclick = async () => {
+    const vt = S.vt, k = $('#aboAlle'), erg = $('#aboErg'), text = k.textContent;
+    k.disabled = true; erg.innerHTML = ''; k.textContent = 'Lade Repositories …';
+    let repos;
+    try { repos = (await ladeRepos(true)).filter(r => !r.archived && S.user && r.owner.login === S.user.login); }
+    catch (e) { k.disabled = false; k.textContent = text; erg.innerHTML = `<div class="fehler">${esc(e.message)}</div>`; return; }
+    let ok = 0; const nicht = [], ohne = [];
+    await pool(repos, 3, async r => {
+      try {
+        await gh(`/repos/${r.full_name}/subscription`, { method: 'PUT', body: { subscribed: true } }); ok++;
+        const rel = await gh(`/repos/${r.full_name}/releases?per_page=1`).catch(() => null);
+        if (rel && !rel.length) ohne.push(r.name);
+      } catch (e) { nicht.push(r.name + ': ' + e.message); }
+      k.textContent = `${ok + nicht.length} / ${repos.length}`;
+    });
+    if (vt !== S.vt) return;
+    k.disabled = false; k.textContent = `✓ Bei ${ok} von ${repos.length} Repos an`;
+    erg.innerHTML = (nicht.length ? `<div class="hinweis warn">Nicht eingeschaltet:<br>${nicht.map(esc).join('<br>')}</div>` : '') +
+      (ohne.length ? `<div class="hinweis" style="margin-top:10px">Noch ohne veröffentlichte Version, daher vorerst keine Mail mit Link: <b>${ohne.map(esc).join(', ')}</b></div>` : '');
+  };
   $('#ghNotif').onclick = () => openExt('https://github.com/settings/notifications');
   $('#tokNeu').onclick = () => dialog(`<h3>🔑 Neues Token</h3><div class="stack">${anleitung}<button class="btn sec voll" id="dTokHol">Token bei GitHub erstellen</button>
       <input type="password" id="dTok" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="dErr"></div>
